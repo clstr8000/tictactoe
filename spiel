@@ -1,28 +1,45 @@
-import random
-print("Lass und Tic-Tac-Toe gegeneinander spielen!")
+#Variablen definieren
+
 spielfeld = [" ", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
-freiefelder = [0,1,2,3,4,5,6,7,8,9]
-analysefeld = [0,1,2,3,4,5,6,7,8,9]
-felder = [1,2,3,4,5,6,7,8,9]
-fertig = 0
-seinzug = []
-deinzug = [0]
-strategiedu = {}
-strategieer = {}
+ende = 0
+strategie_spieler = [0]
+strategie_pc = [0]
+
+# Funktion, die prüft, ob ein Spieler mit seinen Spielzügen schon gewonnen hat
+
 
 def gewonnen(strategie):
-    if {1,2,3}.issubset(strategie) or {4,5,6}.issubset(strategie) or {7,8,9}.issubset(strategie) or {1,4,7}.issubset(strategie) or {2,5,8}.issubset(strategie) or {3,6,9}.issubset(strategie) or {1,5,9}.issubset(strategie) or {3,5,7}.issubset(strategie):
+    if ({1, 2, 3}.issubset(strategie) or {4, 5, 6}.issubset(strategie) or {7, 8, 9}.issubset(strategie) or
+            {1, 4, 7}.issubset(strategie) or {2, 5, 8}.issubset(strategie) or {3, 6, 9}.issubset(strategie) or
+            {1, 5, 9}.issubset(strategie) or {3, 5, 7}.issubset(strategie)):
         return True
     else:
         return False
 
 
+# Funktion, die prüft, ob bei gegebenem Zustand des Spielfelds ein Unentschieden vorliegt
+
+def unentschieden(spielzustand):
+    if (spielzustand[1] != "1" and spielzustand[2] != "2" and spielzustand[3] != "3" and spielzustand[4] != "4" and
+            spielzustand[5] != "5" and spielzustand[6] != "6" and spielzustand[7] != "7" and spielzustand[8] != "8" and
+            spielzustand[9] != "9"):
+        return True
+    else:
+        return False
+
+
+# Spieler begrüßen
+
+print("Lass und Tic-Tac-Toe gegeneinander spielen!")
+
 print(spielfeld[1] + "|" + spielfeld[2] + "|" + spielfeld[3])
 print(spielfeld[4] + "|" + spielfeld[5] + "|" + spielfeld[6])
 print(spielfeld[7] + "|" + spielfeld[8] + "|" + spielfeld[9])
 
+# Den anderen Spieler die erste Eingabe tätigen lassen
+
 while True:
-    if fertig != 0:
+    if ende != 0:
         break
     else:
         Eingabe = input("Tippe die Nummer des Feldes ein, in das dein nächstes Kreuz kommt.")
@@ -32,11 +49,11 @@ while True:
         except ValueError:
             Eingabe = 0
         while True:
-            if Eingabe in felder and spielfeld[Eingabe] != 'x' and 'o':
+            if Eingabe in range(1, 10) and spielfeld[Eingabe] != 'x' and 'o':
                 break
             else:
                 while True:
-                    if Eingabe in felder and spielfeld[Eingabe] != 'x' and 'o':
+                    if Eingabe in range(1, 10) and spielfeld[Eingabe] != 'x' and 'o':
                         break
                     else:
                         Eingabe = input("Dieses Feld kannst du nicht wählen. Versuchs nochmal!")
@@ -45,159 +62,111 @@ while True:
                             Eingabe = int(Eingabe)
                         except ValueError:
                             Eingabe = 0
+
+# Neues Spielfeld ausgeben und Spielzug des Spielers abspeichern
+
         spielfeld[Eingabe] = "x"
-        seinzug.append(Eingabe)
-        print(seinzug)
+        strategie_spieler.append(Eingabe)
         print(spielfeld[1] + "|" + spielfeld[2] + "|" + spielfeld[3])
         print(spielfeld[4] + "|" + spielfeld[5] + "|" + spielfeld[6])
         print(spielfeld[7] + "|" + spielfeld[8] + "|" + spielfeld[9])
-        korrekteeingabe = 0
-        if spielfeld[1] == spielfeld[2] == spielfeld[3] or spielfeld[4] == spielfeld[5] == spielfeld[6] or spielfeld[7] == spielfeld[8] == spielfeld[9] or spielfeld[1] == spielfeld[4] == spielfeld[7] or spielfeld[2] == spielfeld[5] == spielfeld[8] or spielfeld[3] == spielfeld[6] == spielfeld[9] or spielfeld[1] == spielfeld[5] == spielfeld[9] or spielfeld[3] == spielfeld[5] == spielfeld[7]:
+
+# Prüfen, ob ein Sieg oder ein Unentschieden vorliegt
+
+        if gewonnen(strategie_spieler) is True:
             print("Du hast gewonnen! Herzlichen Glückwunsch.")
-            fertig = 1
-        elif spielfeld[1] != "1" and spielfeld[2] != "2" and spielfeld[3] != "3" and spielfeld[4] != "4" and spielfeld[5] != "5" and spielfeld[6] != "6" and spielfeld[7] != "7" and spielfeld[8] != "8" and spielfeld[9] != "9":
+            ende = 1
+        elif unentschieden(spielfeld):
             print("Untentschieden! Lass uns nochmal spielen!")
-            fertig = 1
+            ende = 1
+
+# Simulation der folgeden Spielstände, wobei i der nächste Zug des Computers ist, j der Zug, der darauffolgt etc.
+
         else:
-            gewinnwahrscheinlichkeiten = [-10, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            psieg = [-10, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            simulation_pc = {}
+            simulation_spieler = {}
             for i in range(1, 10):
-                if i not in deinzug and i not in seinzug:
-                    strategiedu[i * 10000] = deinzug.copy()
-                    strategiedu[i * 10000].append(i)
-                    if gewonnen(strategiedu[i * 10000]) is True:
-                        gewinnwahrscheinlichkeiten[i] = gewinnwahrscheinlichkeiten[i] + 1
+                if i not in strategie_pc and i not in strategie_spieler:
+                    simulation_pc[i * 10000] = strategie_pc.copy()
+                    simulation_pc[i * 10000].append(i)
+                    if gewonnen(simulation_pc[i * 10000]) is True:
+                        psieg[i] = psieg[i] + 1
                     else:
                         for j in range(1, 9):
-                            if j not in strategiedu[i * 10000] and j not in seinzug:
-                                strategieer[j * 10000] = seinzug.copy()
-                                strategieer[j * 10000].append(j)
-                                if gewonnen(strategieer[j * 10000]) is True:
-                                    gewinnwahrscheinlichkeiten[i] = gewinnwahrscheinlichkeiten[i] - 1
-                                    gewinnwahrscheinlichkeiten[j] = gewinnwahrscheinlichkeiten[j] + 1
+                            if j not in simulation_pc[i * 10000] and j not in strategie_spieler:
+                                simulation_spieler[j * 10000] = strategie_spieler.copy()
+                                simulation_spieler[j * 10000].append(j)
+                                if gewonnen(simulation_spieler[j * 10000]) is True:
+                                    psieg[i] = psieg[i] - 1
+                                    psieg[j] = psieg[j] + 1
                                 else:
                                     for k in range(1, 9):
-                                        if k not in strategiedu[i * 10000] and k not in strategieer[j * 10000]:
-                                            strategiedu[i * 10000 + k * 1000] = strategiedu[i * 10000]
-                                            strategiedu[i * 10000 + k * 1000].append(k)
-                                            if gewonnen(strategiedu[i * 10000 + k * 1000]) is True:
-                                                gewinnwahrscheinlichkeiten[i] = gewinnwahrscheinlichkeiten[i] + 1/9
+                                        if k not in simulation_pc[i * 10000] and k not in simulation_spieler[j * 10000]:
+                                            simulation_pc[i * 10000 + k * 1000] = simulation_pc[i * 10000]
+                                            simulation_pc[i * 10000 + k * 1000].append(k)
+                                            if gewonnen(simulation_pc[i * 10000 + k * 1000]) is True:
+                                                psieg[i] = psieg[i] + 1 / 9
                                             else:
                                                 for l in range(1, 9):
-                                                    if l not in strategiedu[i * 10000 + k * 1000] and l not in \
-                                                            strategieer[j * 10000]:
-                                                        strategieer[j * 10000 + l * 1000] = strategieer[
+                                                    if l not in simulation_pc[i * 10000 + k * 1000] and l not in \
+                                                            simulation_spieler[j * 10000]:
+                                                        simulation_spieler[j * 10000 + l * 1000] = simulation_spieler[
                                                             j * 10000]
-                                                        strategieer[j * 10000 + l * 1000].append(l)
-                                                        if gewonnen(strategieer[j * 10000 + l * 1000]) is True:
-                                                            gewinnwahrscheinlichkeiten[i] = gewinnwahrscheinlichkeiten[
-                                                                                                i] - (1/9) ** 2
+                                                        simulation_spieler[j * 10000 + l * 1000].append(l)
+                                                        if gewonnen(simulation_spieler[j * 10000 + l * 1000]) is True:
+                                                            psieg[i] = psieg[i] - (1/9) ** 2
                                                         else:
                                                             for m in range(1, 9):
-                                                                if m not in strategiedu[
-                                                                    i * 10000 + k * 1000] and l not in strategieer[
-                                                                    j * 10000 + l * 1000]:
-                                                                    strategiedu[i * 10000 + k * 1000 + m * 100] = \
-                                                                    strategiedu[i * 10000 + k * 1000]
-                                                                    strategiedu[i * 10000 + k * 1000 + m * 100].append(m)
-                                                                    if gewonnen(strategiedu[
-                                                                                    i * 10000 + k * 1000 + m * 100]) is True:
-                                                                        gewinnwahrscheinlichkeiten[i] = \
-                                                                        gewinnwahrscheinlichkeiten[
-                                                                            i] + (1/9) ** 2
+                                                                if m not in simulation_pc[i * 10000 + k * 1000] and l not in simulation_spieler[j * 10000 + l * 1000]:
+                                                                    simulation_pc[i * 10000 + k * 1000 + m * 100] = simulation_pc[i * 10000 + k * 1000]
+                                                                    simulation_pc[i * 10000 + k * 1000 + m * 100].append(m)
+                                                                    if gewonnen(simulation_pc[i * 10000 + k * 1000 + m * 100]) is True:
+                                                                        psieg[i] = psieg[i] + (1/9) ** 2
                                                                     else:
                                                                         for n in range(1, 9):
-                                                                            if n not in strategiedu[
-                                                                                i * 10000 + k * 1000 + m * 100] and n not in \
-                                                                                    strategieer[j * 10000 + l * 1000]:
-                                                                                strategieer[
-                                                                                    j * 10000 + l * 1000 + n * 100] = \
-                                                                                strategieer[
-                                                                                    j * 10000 + l * 1000]
-                                                                                strategieer[
-                                                                                    j * 10000 + l * 1000 + n * 100].append(n)
-                                                                                if gewonnen(strategieer[
-                                                                                                j * 10000 + l * 1000 + n * 100]) is True:
-                                                                                    gewinnwahrscheinlichkeiten[i] = \
-                                                                                    gewinnwahrscheinlichkeiten[i] - (1/9) ** 3
+                                                                            if (n not in simulation_pc[i * 10000 + k * 1000 + m * 100] and n not in simulation_spieler[j* 10000 + l * 1000]):
+                                                                                simulation_spieler[j * 10000 + l * 1000 + n * 100] = simulation_spieler[j * 10000 + l * 1000]
+                                                                                simulation_spieler[ j * 10000 + l * 1000 + n * 100].append(n)
+                                                                                if gewonnen(simulation_spieler[j * 10000 + l * 1000 + n * 100]) is True:
+                                                                                    psieg[i] = (psieg[i] - (1/9) ** 3)
                                                                                 else:
                                                                                     for o in range(1, 9):
-                                                                                        if o not in strategiedu[
-                                                                                            i * 10000 + k * 1000 + m * 100] and o not in \
-                                                                                                strategieer[
-                                                                                                    j * 10000 + l * 1000 + n * 100]:
-                                                                                            strategiedu[
-                                                                                                i * 10000 + k * 1000 + m * 100 + o * 10] = \
-                                                                                            strategiedu[
-                                                                                                i * 10000 + k * 1000 + m * 100]
-                                                                                            strategiedu[
-                                                                                                i * 10000 + k * 1000 + m * 100 + o * 10].append(o)
-                                                                                            if gewonnen(strategiedu[
-                                                                                                            i * 10000 + k * 1000 + m * 100 + o * 10]) is True:
-                                                                                                gewinnwahrscheinlichkeiten[
-                                                                                                    i] = \
-                                                                                                gewinnwahrscheinlichkeiten[
-                                                                                                    i] + (1/9) ** 3
+                                                                                        if o not in simulation_pc[i * 10000 + k * 1000 + m * 100] and o not in simulation_spieler[j * 10000 + l * 1000 + n * 100]:
+                                                                                            simulation_pc[ i * 10000 + k * 1000 + m * 100 + o * 10] = simulation_pc[i * 10000 + k * 1000 + m * 100]
+                                                                                            simulation_pc[i * 10000 + k * 1000 + m * 100 + o * 10].append(o)
+                                                                                            if gewonnen(simulation_pc[i * 10000 + k * 1000 + m * 100 + o * 10]) is True:
+                                                                                                psieg[i] = psieg[i] + (1/9) ** 3
                                                                                             else:
                                                                                                 for p in range(1, 9):
-                                                                                                    if p not in \
-                                                                                                            strategiedu[
-                                                                                                                i * 10000 + k * 1000 + m * 100 + o * 10] and p not in \
-                                                                                                            strategieer[
-                                                                                                                j * 10000 + l * 1000 + n * 100]:
-                                                                                                        strategieer[
-                                                                                                            j * 10000 + l * 1000 + n * 100 + p * 10] = \
-                                                                                                        strategieer[
-                                                                                                            j * 10000 + l * 1000 + n * 100]
-                                                                                                        strategieer[
-                                                                                                            j * 10000 + l * 1000 + n * 100 + p * 10].append(p)
-                                                                                                        if gewonnen(
-                                                                                                                strategieer[
-                                                                                                                    j * 10000 + l * 1000 + n * 100 + p * 10]) is True:
-                                                                                                            gewinnwahrscheinlichkeiten[
-                                                                                                                i] = \
-                                                                                                            gewinnwahrscheinlichkeiten[
-                                                                                                                i] - (1/9) ** 4
-                                                                                                        else:
-                                                                                                            for q in range(
-                                                                                                                    1,
-                                                                                                                    9):
-                                                                                                                if q not in \
-                                                                                                                        strategiedu[
-                                                                                                                            i * 10000 + k * 1000 + m * 100 + o * 10] and q not in \
-                                                                                                                        strategieer[
-                                                                                                                            j * 10000 + l * 1000 + n * 100 + p * 10]:
-                                                                                                                    strategiedu[
-                                                                                                                        i * 10000 + k * 1000 + m * 100 + o * 10 + q] = \
-                                                                                                                    strategiedu[
-                                                                                                                        i * 10000 + k * 1000 + m * 100 + o * 10]
-                                                                                                                    strategiedu[
-                                                                                                                        i * 10000 + k * 1000 + m * 100 + o * 10 + q].append(q)
-                                                                                                                    if gewonnen(
-                                                                                                                            strategiedu[
-                                                                                                                                i * 10000 + k * 1000 + m * 100 + o * 10 + q]) is True:
-                                                                                                                        gewinnwahrscheinlichkeiten[
-                                                                                                                            i] = \
-                                                                                                                        gewinnwahrscheinlichkeiten[
-                                                                                                                            i] + (1/9) ** 4
+                                                                                                    if p not in simulation_pc[i * 10000 + k * 1000 + m * 100 + o * 10] and p not in simulation_spieler[j * 10000 + l * 1000 + n * 100 ]:
+                                                                                                        simulation_spieler[j * 10000+ l * 1000+ n * 100+ p * 10] = simulation_spieler[j * 10000 + l * 1000 + n * 100]
+                                                                                                        simulation_spieler[j * 10000 + l * 1000 + n * 100+ p *  10].append(p)
+                                                                                                        if gewonnen(simulation_spieler[j * 10000 + l * 1000 + n * 100 + p * 10]) is True:
+                                                                                                            psieg[i] = psieg[i] - (1/9) ** 4
 
-            meinzug = gewinnwahrscheinlichkeiten.index(max(gewinnwahrscheinlichkeiten))
+# Wahl des bestmöglichen freien Felds, Speichern des eigenen Zugs
+
+            meinzug = psieg.index(max(psieg))
             while True:
                 if spielfeld[meinzug] != 'x' and 'o':
                     break
                 else:
-                    meinzug = gewinnwahrscheinlichkeiten.index(
-                        max(x for x in gewinnwahrscheinlichkeiten if x < gewinnwahrscheinlichkeiten[meinzug]))
+                    meinzug = psieg.index(
+                        max(x for x in psieg if x < psieg[meinzug]))
+            strategie_pc.append(meinzug)
+
+# Neues Spielfeld ausgeben
+
             spielfeld[meinzug] = "o"
-            deinzug.append(meinzug)
-            strategiedu = {}
-            strategieer = {}
-            print("das ist mein nächster zug:")
+            print("Das ist mein nächster Zug:")
             print(spielfeld[1] + "|" + spielfeld[2] + "|" + spielfeld[3])
             print(spielfeld[4] + "|" + spielfeld[5] + "|" + spielfeld[6])
             print(spielfeld[7] + "|" + spielfeld[8] + "|" + spielfeld[9])
-            if spielfeld[1] == spielfeld[2] == spielfeld[3] or spielfeld[4] == spielfeld[5] == spielfeld[6] or spielfeld[
-                7] == spielfeld[8] == spielfeld[9] or spielfeld[1] == spielfeld[4] == spielfeld[7] or spielfeld[2] == \
-                    spielfeld[5] == spielfeld[8] or spielfeld[3] == spielfeld[6] == spielfeld[9] or spielfeld[1] == \
-                    spielfeld[5] == spielfeld[9] or spielfeld[3] == spielfeld[5] == spielfeld[7]:
-                print("Ich hab gewonnen! Versuchs nochmal.")
-                fertig = 1
+
+# Eigenen Sieg prüfen
+
+            if gewonnen(strategie_pc) is True:
+                print("Ich habe gewonnen! Versuchs nochmal.")
+                ende = 1
+
